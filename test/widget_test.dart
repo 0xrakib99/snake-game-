@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(SnakeGameApp(storage: storage));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('SNAKE'), findsOneWidget);
-    expect(find.text('PLAY NOW'), findsOneWidget);
+    expect(find.text('PLAY'), findsOneWidget);
     expect(find.textContaining('120'), findsOneWidget);
   });
 }
