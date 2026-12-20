@@ -180,27 +180,10 @@ class HomeView extends GetView<HomeController> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Row(
-                  children: [
-                    _ActionCard(
-                        icon: Icons.settings_rounded,
-                        label: 'Settings',
-                        onTap: controller.onSettings),
-                    const SizedBox(width: 10),
-                    _ActionCard(
-                        icon: Icons.menu_book_rounded,
-                        label: 'How to Play',
-                        onTap: controller.onHowToPlay),
-                    const SizedBox(width: 10),
-                    Obx(() => _ActionCard(
-                          icon: controller.soundOn.value
-                              ? Icons.music_note_rounded
-                              : Icons.music_off_rounded,
-                          label: 'Sound',
-                          onTap: controller.toggleSound,
-                        )),
-                  ],
-                ),
+                _ActionCard(
+                    icon: Icons.menu_book_rounded,
+                    label: 'How to Play',
+                    onTap: controller.onHowToPlay),
                 const SizedBox(height: 20),
                 const Text('v1.0.0  •  MADE WITH ♥ BY RAKIB',
                     style: TextStyle(
@@ -320,27 +303,28 @@ class _ActionCard extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Expanded(
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.3)),
-            ),
-            child: Column(
-              children: [
-                Icon(icon, color: AppColors.goldLight, size: 26),
-                const SizedBox(height: 8),
-                Text(label,
-                    style: const TextStyle(
-                        color: AppColors.white, fontSize: 12),
-                    textAlign: TextAlign.center),
-              ],
-            ),
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: AppColors.goldLight, size: 24),
+              const SizedBox(width: 10),
+              Text(label,
+                  style: const TextStyle(
+                      color: AppColors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600)),
+            ],
           ),
         ),
       );
