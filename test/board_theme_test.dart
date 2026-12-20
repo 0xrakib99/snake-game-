@@ -6,10 +6,10 @@ import 'package:snake_game/data/services/storage_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('there are exactly 9 board themes with unique names', () {
-    expect(BoardTheme.values.length, 9);
-    expect(BoardTheme.values.map((t) => t.name).toSet().length, 9);
-    expect(BoardTheme.values.map((t) => t.label).toSet().length, 9);
+  test('there are exactly 15 board themes with unique names', () {
+    expect(BoardTheme.values.length, 15);
+    expect(BoardTheme.values.map((t) => t.name).toSet().length, 15);
+    expect(BoardTheme.values.map((t) => t.label).toSet().length, 15);
   });
 
   test('default board theme is Emerald Gold', () async {
@@ -21,12 +21,12 @@ void main() {
   test('selected board theme persists across restart', () async {
     SharedPreferences.setMockInitialValues({});
     final storage = await StorageService.create();
-    await storage.setBoardTheme(BoardTheme.oceanBlue);
-    expect(storage.boardTheme, BoardTheme.oceanBlue);
+    await storage.setBoardTheme(BoardTheme.charcoalSilver);
+    expect(storage.boardTheme, BoardTheme.charcoalSilver);
 
     // Simulate app restart: new service over the same preferences.
     final restarted = await StorageService.create();
-    expect(restarted.boardTheme, BoardTheme.oceanBlue);
+    expect(restarted.boardTheme, BoardTheme.charcoalSilver);
   });
 
   test('unknown stored theme falls back to Emerald Gold', () async {

@@ -1,7 +1,7 @@
 name: snake_game
 description: "Snake Game - premium neon arcade snake game built with Flutter and GetX."
 publish_to: 'none'
-version: 1.0.0+8
+version: 1.0.0+9
 
 environment:
   sdk: ^3.12.2

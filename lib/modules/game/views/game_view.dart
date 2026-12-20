@@ -96,8 +96,7 @@ class GameView extends GetView<GameController> {
                                   food: controller.food.value,
                                   gridSize: controller.gridSize,
                                   bonusFood: controller.bonusFood.value,
-                                  bonusFraction:
-                                      controller.bonusFraction.value,
+                                  bonusFraction: controller.bonusFraction.value,
                                 ),
                               ),
                             ),
@@ -111,10 +110,15 @@ class GameView extends GetView<GameController> {
                                       child: TweenAnimationBuilder<double>(
                                         key: ValueKey(controller.gainKey.value),
                                         tween: Tween(begin: 0, end: 1),
-                                        duration:
-                                            const Duration(milliseconds: 900),
+                                        duration: const Duration(
+                                          milliseconds: 900,
+                                        ),
                                         builder: (_, t, child) => Opacity(
-                                          opacity: t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3,
+                                          opacity:
+                                              (t < 0.7
+                                                      ? 1.0
+                                                      : 1 - (t - 0.7) / 0.3)
+                                                  .clamp(0.0, 1.0),
                                           child: Transform.translate(
                                             offset: Offset(0, -26 * t),
                                             child: child,
@@ -123,18 +127,20 @@ class GameView extends GetView<GameController> {
                                         child: Text(
                                           '+${controller.lastGain.value}',
                                           style: TextStyle(
-                                            color: controller.lastGain.value >= 50
+                                            color:
+                                                controller.lastGain.value >= 50
                                                 ? const Color(0xFFFFD54F)
                                                 : AppColors.primary,
                                             fontSize:
                                                 controller.lastGain.value >= 50
-                                                    ? 30
-                                                    : 22,
+                                                ? 30
+                                                : 22,
                                             fontWeight: FontWeight.w900,
                                             shadows: const [
                                               Shadow(
-                                                  color: Colors.black54,
-                                                  blurRadius: 6),
+                                                color: Colors.black54,
+                                                blurRadius: 6,
+                                              ),
                                             ],
                                           ),
                                         ),
@@ -225,7 +231,10 @@ class GameView extends GetView<GameController> {
                 ),
               ),
               SizedBox(height: compact ? 8 : 14),
-              DirectionControls(onDirectionChanged: controller.changeDirection, compact: compact),
+              DirectionControls(
+                onDirectionChanged: controller.changeDirection,
+                compact: compact,
+              ),
               SizedBox(height: compact ? 8 : 14),
               Obx(
                 () => ElevatedButton.icon(
