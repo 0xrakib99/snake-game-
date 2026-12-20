@@ -1,243 +1,109 @@
 import 'dart:async';
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../../data/models/snake_model.dart';
+import '../../../data/services/sound_service.dart';
+import '../../../data/services/storage_service.dart';
 
+/// Phase 09 controller. Logic lives in SnakeModel (pure, tested).
 class GameController extends GetxController {
-  final int gridSize = 20;
+  StorageService get _storage => Get.find<StorageService>();
+  SoundService get _sound => Get.find<SoundService>();
 
+  final SnakeModel _model = SnakeModel();
+  int get gridSize => _model.gridSize;
+
+  final snake = <Point<int>>[].obs;
+  final food = const Point<int>(14, 10).obs;
   final score = 0.obs;
   final bestScore = 0.obs;
-
   final isPaused = false.obs;
   final isGameOver = false.obs;
+  final isNewBest = false.obs;
+  final difficultyLabel = ''.obs;
 
-  final currentDirection = 'right'.obs;
+  Timer? _timer;
+  Difficulty _difficulty = Difficulty.medium;
 
-  final snake = <Point<int>>[
-    const Point(8, 10),
-    const Point(7, 10),
-    const Point(6, 10),
-  ].obs;
-
-  final food = const Point<int>(14, 10).obs;
-
-  final Random random = Random();
-
-  Timer? _gameTimer;
-
-  final int gameSpeed = 160;
+  int get _tickMs =>
+      (_difficulty.baseSpeedMs / _storage.speedFactor).round().clamp(60, 400);
 
   @override
   void onInit() {
     super.onInit();
-    startGame();
+    bestScore.value = _storage.bestScore;
+    resetGame();
   }
 
-  // START GAME
-  void startGame() {
-    _gameTimer?.cancel();
+  void _sync() {
+    snake.assignAll(_model.body);
+    food.value = _model.food;
+    score.value = _model.score;
+  }
 
+  void resetGame() {
+    _timer?.cancel();
+    _difficulty = _storage.difficulty;
+    difficultyLabel.value = _difficulty.label;
+    _model.reset();
     isPaused.value = false;
     isGameOver.value = false;
-
-    _gameTimer = Timer.periodic(
-      Duration(milliseconds: gameSpeed),
-          (_) => moveSnake(),
-    );
+    isNewBest.value = false;
+    bestScore.value = _storage.bestScore;
+    _sync();
+    _timer = Timer.periodic(Duration(milliseconds: _tickMs), (_) => _tick());
   }
 
-  // SNAKE MOVEMENT
-  void moveSnake() {
+  void _tick() {
     if (isPaused.value || isGameOver.value) return;
-
-    final head = snake.first;
-
-    int newX = head.x;
-    int newY = head.y;
-
-    switch (currentDirection.value) {
-      case 'up':
-        newY--;
-        break;
-
-      case 'down':
-        newY++;
-        break;
-
-      case 'left':
-        newX--;
-        break;
-
-      case 'right':
-        newX++;
-        break;
-    }
-
-    final newHead = Point<int>(newX, newY);
-
-    final eatingFood = newHead == food.value;
-
-    // WALL COLLISION
-    if (newX < 0 ||
-        newX >= gridSize ||
-        newY < 0 ||
-        newY >= gridSize) {
-      gameOver();
-      return;
-    }
-
-    // SELF COLLISION
-    final bodyToCheck = eatingFood
-        ? snake.toList()
-        : snake.take(snake.length - 1).toList();
-
-    if (bodyToCheck.contains(newHead)) {
-      gameOver();
-      return;
-    }
-
-    // MOVE SNAKE
-    snake.insert(0, newHead);
-
-    if (eatingFood) {
-      score.value += 10;
-
+    final ate = _model.step(pointsPerFood: _difficulty.pointsPerFood);
+    _sync();
+    if (ate) {
+      _sound.eat();
+      if (_storage.vibrationOn) HapticFeedback.lightImpact();
       if (score.value > bestScore.value) {
         bestScore.value = score.value;
+        isNewBest.value = true;
+        _storage.saveBestScore(score.value);
       }
-
-      generateFood();
-    } else {
-      snake.removeLast();
     }
+    if (_model.gameOver) _onGameOver();
   }
 
-  // FOOD GENERATION
-  void generateFood() {
-    Point<int> newFood;
-
-    do {
-      newFood = Point<int>(
-        random.nextInt(gridSize),
-        random.nextInt(gridSize),
-      );
-    } while (snake.contains(newFood));
-
-    food.value = newFood;
-  }
-
-  // CHANGE DIRECTION
-  void changeDirection(String direction) {
-    if (isPaused.value || isGameOver.value) return;
-
-    final current = currentDirection.value;
-
-    // Prevent reverse movement
-    if (current == 'up' && direction == 'down') return;
-    if (current == 'down' && direction == 'up') return;
-    if (current == 'left' && direction == 'right') return;
-    if (current == 'right' && direction == 'left') return;
-
-    currentDirection.value = direction;
-  }
-
-  // PAUSE GAME
-  void pauseGame() {
-    if (isGameOver.value) return;
-    isPaused.value = true;
-  }
-
-  // RESUME GAME
-  void resumeGame() {
-    if (isGameOver.value) return;
-    isPaused.value = false;
-  }
-
-  // TOGGLE PAUSE
-  void togglePause() {
-    if (isPaused.value) {
-      resumeGame();
-    } else {
-      pauseGame();
-    }
-  }
-
-  // GAME OVER
-  void gameOver() {
-    _gameTimer?.cancel();
-
+  void _onGameOver() {
+    _timer?.cancel();
     isGameOver.value = true;
     isPaused.value = false;
-
-    Get.defaultDialog(
-      title: 'GAME OVER',
-      titleStyle: const TextStyle(
-        color: Color(0xFFFF3B5C),
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-      ),
-      backgroundColor: const Color(0xFF111A21),
-      content: Column(
-        children: [
-          const Icon(
-            Icons.sentiment_dissatisfied_rounded,
-            color: Color(0xFFFF3B5C),
-            size: 65,
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Better luck next time!',
-            style: TextStyle(color: Colors.white70),
-          ),
-          const SizedBox(height: 15),
-          Obx(
-                () => Text(
-              'YOUR SCORE: ${score.value}',
-              style: const TextStyle(
-                color: Color(0xFF39FF75),
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-      textConfirm: 'PLAY AGAIN',
-      confirmTextColor: Colors.black,
-      buttonColor: const Color(0xFF39FF75),
-      onConfirm: () {
-        Get.back();
-        resetGame();
-      },
-      barrierDismissible: false,
-    );
+    if (score.value > _storage.bestScore) {
+      _storage.saveBestScore(score.value);
+      bestScore.value = score.value;
+      isNewBest.value = true;
+    }
+    _sound.gameOver();
+    if (_storage.vibrationOn) HapticFeedback.heavyImpact();
   }
 
-  // RESET GAME
-  void resetGame() {
-    _gameTimer?.cancel();
-
-    score.value = 0;
-    isPaused.value = false;
-    isGameOver.value = false;
-
-    currentDirection.value = 'right';
-
-    snake.assignAll([
-      const Point(8, 10),
-      const Point(7, 10),
-      const Point(6, 10),
-    ]);
-
-    food.value = const Point(14, 10);
-
-    startGame();
+  void changeDirection(Direction d) {
+    if (isPaused.value || isGameOver.value) return;
+    _model.queueDirection(d);
   }
+
+  void togglePause() {
+    if (isGameOver.value) return;
+    isPaused.value = !isPaused.value;
+    _sound.click();
+  }
+
+  void pauseGame() {
+    if (!isGameOver.value) isPaused.value = true;
+  }
+
+  void resumeGame() => isPaused.value = false;
 
   @override
   void onClose() {
-    _gameTimer?.cancel();
+    _timer?.cancel();
     super.onClose();
   }
 }

@@ -1,5 +1,5 @@
-abstract class AppRoutes {
-  static const HOME = '/home';
-  static const GAME = '/game';
-  static const SETTINGS = '/settings';
+class AppRoutes {
+  static const String home = '/home';
+  static const String game = '/game';
+  static const String settings = '/settings';
 }

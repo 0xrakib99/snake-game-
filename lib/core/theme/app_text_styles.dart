@@ -3,37 +3,21 @@ import 'app_colors.dart';
 
 class AppTextStyles {
   static const TextStyle heading = TextStyle(
-    fontSize: 32,
-    fontWeight: FontWeight.w900,
-    color: AppColors.white,
-    letterSpacing: 2,
-  );
-
-  static const TextStyle title = TextStyle(
-    fontSize: 22,
-    fontWeight: FontWeight.bold,
-    color: AppColors.white,
-  );
-
-  static const TextStyle subtitle = TextStyle(
-    fontSize: 14,
-    color: AppColors.secondaryText,
-  );
-
-  static const TextStyle score = TextStyle(
-    fontSize: 28,
-    fontWeight: FontWeight.w900,
     color: AppColors.primary,
+    fontSize: 52,
+    fontWeight: FontWeight.w900,
+    letterSpacing: 4,
   );
-
-  static const TextStyle button = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.bold,
-    color: AppColors.background,
-  );
-
-  static const TextStyle small = TextStyle(
-    fontSize: 12,
+  static const TextStyle subtitle = TextStyle(
     color: AppColors.secondaryText,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 3,
+  );
+  static const TextStyle title = TextStyle(
+    color: AppColors.white,
+    fontSize: 20,
+    fontWeight: FontWeight.bold,
+    letterSpacing: 2,
   );
 }

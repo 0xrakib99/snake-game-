@@ -1,17 +1,26 @@
-# snake_game
+# Snake Game
 
-A new Flutter project.
+Premium neon arcade Snake game built with Flutter and GetX.
 
-## Getting Started
+## Features
+- Smooth snake movement with swipe + on-screen arrow controls
+- Random food generation (never inside the snake), growing snake, real-time score
+- Wall and self collision, pause/resume overlay, game-over screen with restart/home
+- High score saved with SharedPreferences
+- Sound effects (eat / click / game over) and vibration feedback
+- Settings: sound on/off, vibration on/off, difficulty (Easy/Medium/Hard), game speed
+- Neon arcade UI (#8BFF68 on #101010), animated home logo, app icon and splash screen
 
-This project is a starting point for a Flutter application.
+## Run
+```
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Test
+```
+flutter analyze
+flutter test
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Made with ♥ by Rakib.

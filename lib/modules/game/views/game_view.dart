@@ -1,47 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:snake_game/modules/game/views/%20widgets/direction_controls.dart';
-import 'package:snake_game/modules/game/views/%20widgets/game_board.dart';
-import 'package:snake_game/modules/game/views/%20widgets/score_card.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/snake_model.dart';
 import '../controllers/game_controller.dart';
-
+import '../widgets/direction_controls.dart';
+import '../widgets/game_board.dart';
+import '../widgets/score_card.dart';
 
 class GameView extends GetView<GameController> {
   const GameView({super.key});
 
-  static const Color neon = Color(0xFF39FF75);
-  static const Color background = Color(0xFF080D12);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             children: [
-              // App Bar
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Get.back(),
+                    onPressed: Get.back,
                     icon: const Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                   const Spacer(),
-                  const Text(
-                    'SNAKE GAME',
-                    style: TextStyle(
-                      color: neon,
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
+                  Obx(
+                    () => Text(
+                      'SNAKE  ·  ${controller.difficultyLabel.value.toUpperCase()}',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -49,103 +44,226 @@ class GameView extends GetView<GameController> {
                     onPressed: controller.resetGame,
                     icon: const Icon(
                       Icons.refresh_rounded,
-                      color: Colors.white70,
+                      color: AppColors.secondaryText,
                     ),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 22),
-
-              // Score Cards
+              const SizedBox(height: 14),
               Obx(
-                    () => Row(
+                () => Row(
                   children: [
                     ScoreCard(
                       title: 'SCORE',
                       score: controller.score.value,
                       icon: Icons.stars_rounded,
-                      color: neon,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 12),
                     ScoreCard(
-                      title: 'BEST SCORE',
+                      title: 'BEST',
                       score: controller.bestScore.value,
                       icon: Icons.emoji_events_rounded,
-                      color: Colors.orangeAccent,
+                      color: AppColors.warning,
                     ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 24),
-
-              // Game Board
+              const SizedBox(height: 18),
               Expanded(
                 child: Center(
                   child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final boardSize =
-                      constraints.maxWidth <
-                          constraints.maxHeight
-                          ? constraints.maxWidth
-                          : constraints.maxHeight;
-
+                    builder: (context, c) {
+                      final size = c.maxWidth < c.maxHeight
+                          ? c.maxWidth
+                          : c.maxHeight;
                       return SizedBox(
-                        width: boardSize,
-                        child: Obx(
-                              () => GameBoard(
-                            snake: controller.snake.toList(),
-                            food: controller.food.value,
-                            gridSize: controller.gridSize,
-                          ),
+                        width: size,
+                        child: Stack(
+                          children: [
+                            // Phase 10: swipe controls on the board
+                            GestureDetector(
+                              onVerticalDragEnd: (d) {
+                                final v = d.primaryVelocity ?? 0;
+                                if (v < -50) {
+                                  controller.changeDirection(Direction.up);
+                                }
+                                if (v > 50) {
+                                  controller.changeDirection(Direction.down);
+                                }
+                              },
+                              onHorizontalDragEnd: (d) {
+                                final v = d.primaryVelocity ?? 0;
+                                if (v < -50) {
+                                  controller.changeDirection(Direction.left);
+                                }
+                                if (v > 50) {
+                                  controller.changeDirection(Direction.right);
+                                }
+                              },
+                              child: Obx(
+                                () => GameBoard(
+                                  snake: controller.snake.toList(),
+                                  food: controller.food.value,
+                                  gridSize: controller.gridSize,
+                                ),
+                              ),
+                            ),
+                            // Phase 11: pause overlay
+                            Obx(
+                              () =>
+                                  controller.isPaused.value &&
+                                      !controller.isGameOver.value
+                                  ? _overlay(
+                                      icon: Icons.pause_circle_filled_rounded,
+                                      title: 'PAUSED',
+                                      child: ElevatedButton.icon(
+                                        onPressed: controller.resumeGame,
+                                        icon: const Icon(
+                                          Icons.play_arrow_rounded,
+                                        ),
+                                        label: const Text('RESUME'),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                            // Phase 12: game over overlay
+                            Obx(
+                              () => controller.isGameOver.value
+                                  ? _overlay(
+                                      icon:
+                                          Icons.sentiment_dissatisfied_rounded,
+                                      iconColor: AppColors.food,
+                                      title: 'GAME OVER',
+                                      titleColor: AppColors.food,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'YOUR SCORE: ${controller.score.value}',
+                                            style: const TextStyle(
+                                              color: AppColors.primary,
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            controller.isNewBest.value
+                                                ? 'NEW BEST SCORE!'
+                                                : 'BEST: ${controller.bestScore.value}',
+                                            style: const TextStyle(
+                                              color: AppColors.warning,
+                                              fontWeight: FontWeight.bold,
+                                              letterSpacing: 1.5,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 18),
+                                          ElevatedButton.icon(
+                                            onPressed: controller.resetGame,
+                                            icon: const Icon(
+                                              Icons.replay_rounded,
+                                            ),
+                                            label: const Text('PLAY AGAIN'),
+                                          ),
+                                          const SizedBox(height: 10),
+                                          OutlinedButton.icon(
+                                            onPressed: Get.back,
+                                            icon: const Icon(
+                                              Icons.home_rounded,
+                                            ),
+                                            label: const Text('HOME'),
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor: AppColors.white,
+                                              side: const BorderSide(
+                                                color: AppColors.border,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
                         ),
                       );
                     },
                   ),
                 ),
               ),
-
-              const SizedBox(height: 18),
-
-              // Direction Controls
-              DirectionControls(
-                onDirectionChanged:
-                controller.changeDirection,
-              ),
-
-              const SizedBox(height: 20),
-
-              // Pause Button
+              const SizedBox(height: 14),
+              DirectionControls(onDirectionChanged: controller.changeDirection),
+              const SizedBox(height: 14),
               Obx(
-                    () => ElevatedButton.icon(
-                  onPressed: controller.togglePause,
+                () => ElevatedButton.icon(
+                  onPressed: controller.isGameOver.value
+                      ? null
+                      : controller.togglePause,
                   icon: Icon(
                     controller.isPaused.value
                         ? Icons.play_arrow_rounded
                         : Icons.pause_rounded,
                   ),
                   label: Text(
-                    controller.isPaused.value
-                        ? 'RESUME GAME'
-                        : 'PAUSE GAME',
+                    controller.isPaused.value ? 'RESUME GAME' : 'PAUSE GAME',
                   ),
                 ),
               ),
-
-              const SizedBox(height: 12),
-
+              const SizedBox(height: 10),
               const Text(
-                'MADE WITH ♥ BY RAKIB',
+                'MADE WITH \u2665 BY RAKIB',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: AppColors.secondaryText,
                   fontSize: 10,
                   letterSpacing: 2,
                 ),
               ),
-
-              const SizedBox(height: 8),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _overlay({
+    required IconData icon,
+    required String title,
+    required Widget child,
+    Color iconColor = AppColors.primary,
+    Color titleColor = AppColors.white,
+  }) {
+    return Positioned.fill(
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Center(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.8, end: 1),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutBack,
+            builder: (_, scale, child2) =>
+                Transform.scale(scale: scale, child: child2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: iconColor, size: 60),
+                const SizedBox(height: 10),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 3,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                child,
+              ],
+            ),
           ),
         ),
       ),
