@@ -28,23 +28,7 @@ class GameView extends GetView<GameController> {
                       color: AppColors.white,
                     ),
                   ),
-                  Expanded(
-                    child: Obx(
-                      () => FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          'SNAKE  ·  ${controller.difficultyLabel.value.toUpperCase()}',
-                          maxLines: 1,
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const Spacer(),
                   IconButton(
                     onPressed: controller.resetGame,
                     icon: const Icon(

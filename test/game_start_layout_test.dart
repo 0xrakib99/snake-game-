@@ -27,7 +27,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('SNAKE'), findsWidgets);
+      // Game screen header has no SNAKE · difficulty title (home stays).
+      expect(find.textContaining('SNAKE  ·'), findsNothing);
     });
   }
 }
