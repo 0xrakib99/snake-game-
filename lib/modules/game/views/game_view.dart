@@ -106,8 +106,51 @@ class GameView extends GetView<GameController> {
                                   snake: controller.snake.toList(),
                                   food: controller.food.value,
                                   gridSize: controller.gridSize,
+                                  bonusFood: controller.bonusFood.value,
+                                  bonusFraction:
+                                      controller.bonusFraction.value,
                                 ),
                               ),
+                            ),
+                            // Floating +10 / +50 score pop
+                            Obx(
+                              () => controller.lastGain.value == 0
+                                  ? const SizedBox.shrink()
+                                  : Positioned(
+                                      top: 14,
+                                      right: 16,
+                                      child: TweenAnimationBuilder<double>(
+                                        key: ValueKey(controller.gainKey.value),
+                                        tween: Tween(begin: 0, end: 1),
+                                        duration:
+                                            const Duration(milliseconds: 900),
+                                        builder: (_, t, child) => Opacity(
+                                          opacity: t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3,
+                                          child: Transform.translate(
+                                            offset: Offset(0, -26 * t),
+                                            child: child,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '+${controller.lastGain.value}',
+                                          style: TextStyle(
+                                            color: controller.lastGain.value >= 50
+                                                ? const Color(0xFFFFD54F)
+                                                : AppColors.primary,
+                                            fontSize:
+                                                controller.lastGain.value >= 50
+                                                    ? 30
+                                                    : 22,
+                                            fontWeight: FontWeight.w900,
+                                            shadows: const [
+                                              Shadow(
+                                                  color: Colors.black54,
+                                                  blurRadius: 6),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                             ),
                             // Phase 11: pause overlay
                             Obx(

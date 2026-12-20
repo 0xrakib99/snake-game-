@@ -53,7 +53,8 @@ class HomeController extends GetxController {
       title: 'HOW TO PLAY',
       middleText:
           'Swipe on the board or use the arrow buttons to control the snake.\n\n'
-          'Eat the red food to grow and increase your score.\n\n'
+          'Eat food to grow: +10 points each.\n\n'
+          'Sometimes a golden star appears for a few seconds: catch it for +50 points!\n\n'
           'Avoid the walls and your own body!',
       textConfirm: 'GOT IT',
       onConfirm: Get.back,

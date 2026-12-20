@@ -29,12 +29,15 @@ extension DifficultyX on Difficulty {
     Difficulty.medium => 160,
     Difficulty.hard => 110,
   };
-  int get pointsPerFood => switch (this) {
-    Difficulty.easy => 10,
-    Difficulty.medium => 20,
-    Difficulty.hard => 30,
-  };
 }
+
+/// Scoring: normal food is always 10 points; a golden bonus food
+/// appears sometimes and is worth 50 points.
+const int normalFoodPoints = 10;
+const int bonusFoodPoints = 50;
+
+/// A bonus food appears after every this many normal foods eaten.
+const int bonusEveryFoods = 5;
 
 /// Pure game logic (Phase 05-08), unit-testable without Flutter.
 class SnakeModel {
@@ -48,6 +51,10 @@ class SnakeModel {
   Direction direction = Direction.right;
   final List<Direction> _queue = [];
   Point<int> food = const Point(14, 10);
+  Point<int>? bonusFood;
+  int bonusTicksLeft = 0;
+  int bonusDurationSteps = 40;
+  int foodsEaten = 0;
   int score = 0;
   bool gameOver = false;
   bool won = false;
@@ -57,6 +64,9 @@ class SnakeModel {
     direction = Direction.right;
     _queue.clear();
     score = 0;
+    foodsEaten = 0;
+    bonusFood = null;
+    bonusTicksLeft = 0;
     gameOver = false;
     won = false;
     food = const Point(14, 10);
@@ -70,9 +80,10 @@ class SnakeModel {
     if (_queue.length < 3) _queue.add(next);
   }
 
-  /// Advance one tick. Returns true when food was eaten.
-  bool step({int pointsPerFood = 10}) {
-    if (gameOver) return false;
+  /// Advance one tick. Returns points gained this tick
+  /// (0 = nothing eaten, 10 = normal food, 50 = bonus food).
+  int step() {
+    if (gameOver) return 0;
     if (_queue.isNotEmpty) direction = _queue.removeAt(0);
     final d = direction.delta;
     final newHead = Point(body.first.x + d.x, body.first.y + d.y);
@@ -81,27 +92,61 @@ class SnakeModel {
         newHead.y < 0 ||
         newHead.y >= gridSize) {
       gameOver = true;
-      return false;
+      return 0;
     }
     final eating = newHead == food;
-    final bodyToCheck = eating ? body : body.sublist(0, body.length - 1);
+    final eatingBonus = bonusFood != null && newHead == bonusFood;
+    final bodyToCheck =
+        (eating || eatingBonus) ? body : body.sublist(0, body.length - 1);
     if (bodyToCheck.contains(newHead)) {
       gameOver = true;
-      return false;
+      return 0;
     }
     body.insert(0, newHead);
-    if (eating) {
-      score += pointsPerFood;
+    var gained = 0;
+    if (eating || eatingBonus) {
+      gained = eatingBonus ? bonusFoodPoints : normalFoodPoints;
+      score += gained;
+      if (eatingBonus) {
+        bonusFood = null;
+        bonusTicksLeft = 0;
+      }
+      if (eating) {
+        foodsEaten++;
+        if (body.length < gridSize * gridSize) generateFood();
+        if (foodsEaten % bonusEveryFoods == 0 && bonusFood == null) {
+          generateBonusFood();
+        }
+      }
       if (body.length >= gridSize * gridSize) {
         won = true;
         gameOver = true;
-      } else {
-        generateFood();
       }
-      return true;
+      return gained;
     }
     body.removeLast();
-    return false;
+    // Bonus food expires if not eaten in time.
+    if (bonusFood != null) {
+      bonusTicksLeft--;
+      if (bonusTicksLeft <= 0) {
+        bonusFood = null;
+        bonusTicksLeft = 0;
+      }
+    }
+    return 0;
+  }
+
+  void generateBonusFood() {
+    final free = <Point<int>>[];
+    for (var x = 0; x < gridSize; x++) {
+      for (var y = 0; y < gridSize; y++) {
+        final p = Point(x, y);
+        if (!body.contains(p) && p != food) free.add(p);
+      }
+    }
+    if (free.isEmpty) return;
+    bonusFood = free[_random.nextInt(free.length)];
+    bonusTicksLeft = bonusDurationSteps;
   }
 
   void generateFood() {
@@ -109,7 +154,7 @@ class SnakeModel {
     for (var x = 0; x < gridSize; x++) {
       for (var y = 0; y < gridSize; y++) {
         final p = Point(x, y);
-        if (!body.contains(p)) free.add(p);
+        if (!body.contains(p) && p != bonusFood) free.add(p);
       }
     }
     if (free.isEmpty) return;

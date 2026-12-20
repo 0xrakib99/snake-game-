@@ -16,6 +16,10 @@ class GameController extends GetxController {
 
   final snake = <Point<int>>[].obs;
   final food = const Point<int>(14, 10).obs;
+  final bonusFood = Rxn<Point<int>>();
+  final bonusFraction = 0.0.obs;
+  final lastGain = 0.obs;
+  final gainKey = 0.obs;
   final score = 0.obs;
   final bestScore = 0.obs;
   final isPaused = false.obs;
@@ -39,6 +43,10 @@ class GameController extends GetxController {
   void _sync() {
     snake.assignAll(_model.body);
     food.value = _model.food;
+    bonusFood.value = _model.bonusFood;
+    bonusFraction.value = _model.bonusDurationSteps == 0
+        ? 0
+        : _model.bonusTicksLeft / _model.bonusDurationSteps;
     score.value = _model.score;
   }
 
@@ -46,7 +54,9 @@ class GameController extends GetxController {
     _timer?.cancel();
     _difficulty = _storage.difficulty;
     difficultyLabel.value = _difficulty.label;
+    _model.bonusDurationSteps = (6000 / _tickMs).round().clamp(15, 120);
     _model.reset();
+    lastGain.value = 0;
     isPaused.value = false;
     isGameOver.value = false;
     isNewBest.value = false;
@@ -57,9 +67,11 @@ class GameController extends GetxController {
 
   void _tick() {
     if (isPaused.value || isGameOver.value) return;
-    final ate = _model.step(pointsPerFood: _difficulty.pointsPerFood);
+    final gained = _model.step();
     _sync();
-    if (ate) {
+    if (gained > 0) {
+      lastGain.value = gained;
+      gainKey.value++;
       _sound.eat();
       if (_storage.vibrationOn) HapticFeedback.lightImpact();
       if (score.value > bestScore.value) {

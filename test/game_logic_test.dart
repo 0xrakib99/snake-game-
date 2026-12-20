@@ -6,8 +6,8 @@ void main() {
   group('SnakeModel movement', () {
     test('moves right by default, length unchanged without food', () {
       final m = SnakeModel(random: Random(1));
-      final ate = m.step();
-      expect(ate, isFalse);
+      final gained = m.step();
+      expect(gained, 0);
       expect(m.body.first, const Point(9, 10));
       expect(m.body.length, 3);
       expect(m.score, 0);
@@ -55,14 +55,49 @@ void main() {
   });
 
   group('Food and score', () {
-    test('eating food grows snake and adds points', () {
+    test('eating normal food grows snake and adds 10 points', () {
       final m = SnakeModel(random: Random(1));
       m.food = const Point(9, 10);
-      final ate = m.step(pointsPerFood: 20);
-      expect(ate, isTrue);
+      final gained = m.step();
+      expect(gained, 10);
       expect(m.body.length, 4);
-      expect(m.score, 20);
+      expect(m.score, 10);
       expect(m.body.contains(m.food), isFalse);
+    });
+
+    test('bonus food appears after every 5th normal food, worth 50', () {
+      final m = SnakeModel(random: Random(3));
+      for (var i = 0; i < 5; i++) {
+        final head = m.body.first;
+        m.food = Point(head.x + 1, head.y);
+        expect(m.step(), 10);
+      }
+      expect(m.score, 50);
+      expect(m.bonusFood, isNotNull);
+      expect(m.body.contains(m.bonusFood), isFalse);
+      expect(m.bonusFood, isNot(m.food));
+      // Teleport bonus in front of the snake and eat it.
+      final head = m.body.first;
+      m.bonusFood = Point(head.x + 1, head.y);
+      final lenBefore = m.body.length;
+      expect(m.step(), 50);
+      expect(m.score, 100);
+      expect(m.body.length, lenBefore + 1);
+      expect(m.bonusFood, isNull);
+    });
+
+    test('bonus food expires if not eaten in time', () {
+      final m = SnakeModel(random: Random(3));
+      m.bonusDurationSteps = 3;
+      m.generateBonusFood();
+      expect(m.bonusFood, isNotNull);
+      m.food = const Point(0, 0);
+      m.step();
+      m.step();
+      expect(m.bonusFood, isNotNull);
+      m.step();
+      expect(m.bonusFood, isNull);
+      expect(m.score, 0);
     });
 
     test('generated food never spawns inside snake', () {
@@ -75,11 +110,9 @@ void main() {
       }
     });
 
-    test('difficulty points and speed ordering', () {
-      expect(
-        Difficulty.easy.pointsPerFood,
-        lessThan(Difficulty.hard.pointsPerFood),
-      );
+    test('difficulty speed ordering (points are flat 10/50)', () {
+      expect(normalFoodPoints, 10);
+      expect(bonusFoodPoints, 50);
       expect(
         Difficulty.hard.baseSpeedMs,
         lessThan(Difficulty.easy.baseSpeedMs),

@@ -10,10 +10,14 @@ class GameBoard extends StatelessWidget {
     required this.snake,
     required this.food,
     required this.gridSize,
+    this.bonusFood,
+    this.bonusFraction = 0,
   });
   final List<Point<int>> snake;
   final Point<int> food;
   final int gridSize;
+  final Point<int>? bonusFood;
+  final double bonusFraction;
   @override
   Widget build(BuildContext context) {
     final theme = Get.find<StorageService>().boardThemeRx;
@@ -44,6 +48,8 @@ class GameBoard extends StatelessWidget {
               food: food,
               gridSize: gridSize,
               theme: t,
+              bonusFood: bonusFood,
+              bonusFraction: bonusFraction,
             ),
             child: const SizedBox.expand(),
           ),
@@ -59,11 +65,15 @@ class GameBoardPainter extends CustomPainter {
     required this.food,
     required this.gridSize,
     required this.theme,
+    this.bonusFood,
+    this.bonusFraction = 0,
   });
   final List<Point<int>> snake;
   final Point<int> food;
   final int gridSize;
   final BoardTheme theme;
+  final Point<int>? bonusFood;
+  final double bonusFraction;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -96,6 +106,41 @@ class GameBoardPainter extends CustomPainter {
       cw * 0.1,
       Paint()..color = Colors.white.withValues(alpha: 0.8),
     );
+    // Bonus food: pulsing golden star with shrinking timer ring.
+    if (bonusFood != null) {
+      final bc = Offset((bonusFood!.x + 0.5) * cw, (bonusFood!.y + 0.5) * ch);
+      final pulse = 0.85 + 0.3 * (bonusTicksPulse(bonusFraction));
+      canvas.drawCircle(
+        bc,
+        cw * 0.5 * pulse,
+        Paint()
+          ..color = const Color(0xFFFFD54F).withValues(alpha: 0.4)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+      );
+      final star = Path();
+      for (var i = 0; i < 10; i++) {
+        final r = (i.isEven ? cw * 0.42 : cw * 0.18) * pulse;
+        final a = -pi / 2 + i * pi / 5;
+        final pt = bc + Offset(cos(a) * r, sin(a) * r);
+        if (i == 0) {
+          star.moveTo(pt.dx, pt.dy);
+        } else {
+          star.lineTo(pt.dx, pt.dy);
+        }
+      }
+      star.close();
+      canvas.drawPath(star, Paint()..color = const Color(0xFFFFD54F));
+      canvas.drawArc(
+        Rect.fromCircle(center: bc, radius: cw * 0.48),
+        -pi / 2,
+        2 * pi * bonusFraction.clamp(0, 1),
+        false,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
     // Snake: gradient body, brighter head with eyes
     for (var i = snake.length - 1; i >= 0; i--) {
       final s = snake[i];
@@ -134,5 +179,12 @@ class GameBoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant GameBoardPainter old) =>
-      old.snake != snake || old.food != food || old.theme != theme;
+      old.snake != snake ||
+      old.food != food ||
+      old.theme != theme ||
+      old.bonusFood != bonusFood ||
+      old.bonusFraction != bonusFraction;
 }
+
+
+double bonusTicksPulse(double fraction) => (fraction * 12).floor().isEven ? 1 : 0.35;

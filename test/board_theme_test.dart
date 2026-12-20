@@ -6,10 +6,10 @@ import 'package:snake_game/data/services/storage_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('there are exactly 7 board themes with unique names', () {
-    expect(BoardTheme.values.length, 7);
-    expect(BoardTheme.values.map((t) => t.name).toSet().length, 7);
-    expect(BoardTheme.values.map((t) => t.label).toSet().length, 7);
+  test('there are exactly 9 board themes with unique names', () {
+    expect(BoardTheme.values.length, 9);
+    expect(BoardTheme.values.map((t) => t.name).toSet().length, 9);
+    expect(BoardTheme.values.map((t) => t.label).toSet().length, 9);
   });
 
   test('default board theme is Emerald Gold', () async {
