@@ -45,24 +45,36 @@ class HomeView extends GetView<HomeController> {
                 const SizedBox(height: 18),
                 const SnakeLogo(),
                 const SizedBox(height: 20),
-                const Text('SNAKE',
-                    style: TextStyle(
-                        color: AppColors.goldLight,
-                        fontSize: 44,
-                        fontWeight: FontWeight.w300,
-                        letterSpacing: 10)),
-                const Text('G A M E',
-                    style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 12)),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('SNAKE',
+                      maxLines: 1,
+                      style: TextStyle(
+                          color: AppColors.goldLight,
+                          fontSize: 44,
+                          fontWeight: FontWeight.w300,
+                          letterSpacing: 10)),
+                ),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('G A M E',
+                      maxLines: 1,
+                      style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 12)),
+                ),
                 const SizedBox(height: 10),
-                const Text('CLASSIC ARCADE  •  REIMAGINED',
-                    style: TextStyle(
-                        color: AppColors.secondaryText,
-                        fontSize: 10,
-                        letterSpacing: 3)),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('CLASSIC ARCADE  •  REIMAGINED',
+                      maxLines: 1,
+                      style: TextStyle(
+                          color: AppColors.secondaryText,
+                          fontSize: 10,
+                          letterSpacing: 3)),
+                ),
                 const SizedBox(height: 24),
                 _GlassCard(
                   child: Row(
@@ -80,7 +92,8 @@ class HomeView extends GetView<HomeController> {
                             color: AppColors.primary, size: 30),
                       ),
                       const SizedBox(width: 16),
-                      Column(
+                      Expanded(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('BEST SCORE',
@@ -95,9 +108,12 @@ class HomeView extends GetView<HomeController> {
                                   fontSize: 32,
                                   fontWeight: FontWeight.w700))),
                           const Text('Personal Record',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                   color: AppColors.secondaryText, fontSize: 12)),
                         ],
+                        ),
                       ),
                     ],
                   ),
@@ -112,9 +128,13 @@ class HomeView extends GetView<HomeController> {
                             fontSize: 11,
                             letterSpacing: 2,
                             fontWeight: FontWeight.w700)),
-                    Text('Select your speed',
-                        style: TextStyle(
-                            color: AppColors.secondaryText, fontSize: 11)),
+                    Flexible(
+                      child: Text('Select your speed',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: AppColors.secondaryText, fontSize: 11)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),

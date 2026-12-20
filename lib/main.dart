@@ -10,6 +10,22 @@ import 'data/services/storage_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Never show the red error screen to the player: if a widget ever
+  // fails to build, show a calm dark placeholder instead.
+  ErrorWidget.builder = (details) => const Material(
+        color: Color(0xFF04241B),
+        child: Center(
+          child: Text(
+            'SNAKE GAME',
+            style: TextStyle(
+              color: Color(0xFFE8C476),
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 3,
+            ),
+          ),
+        ),
+      );
   final storage = await StorageService.create();
   runApp(SnakeGameApp(storage: storage));
 }

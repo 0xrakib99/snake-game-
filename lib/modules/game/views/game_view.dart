@@ -12,6 +12,7 @@ class GameView extends GetView<GameController> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).height < 780;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -27,19 +28,23 @@ class GameView extends GetView<GameController> {
                       color: AppColors.white,
                     ),
                   ),
-                  const Spacer(),
-                  Obx(
-                    () => Text(
-                      'SNAKE  ·  ${controller.difficultyLabel.value.toUpperCase()}',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+                  Expanded(
+                    child: Obx(
+                      () => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'SNAKE  ·  ${controller.difficultyLabel.value.toUpperCase()}',
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  const Spacer(),
                   IconButton(
                     onPressed: controller.resetGame,
                     icon: const Icon(
@@ -49,7 +54,7 @@ class GameView extends GetView<GameController> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 8 : 14),
               Obx(
                 () => Row(
                   children: [
@@ -69,7 +74,7 @@ class GameView extends GetView<GameController> {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: compact ? 10 : 18),
               Expanded(
                 child: Center(
                   child: LayoutBuilder(
@@ -201,7 +206,7 @@ class GameView extends GetView<GameController> {
                                               letterSpacing: 1.5,
                                             ),
                                           ),
-                                          const SizedBox(height: 18),
+                                          SizedBox(height: compact ? 10 : 18),
                                           ElevatedButton.icon(
                                             onPressed: controller.resetGame,
                                             icon: const Icon(
@@ -235,9 +240,9 @@ class GameView extends GetView<GameController> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
-              DirectionControls(onDirectionChanged: controller.changeDirection),
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 8 : 14),
+              DirectionControls(onDirectionChanged: controller.changeDirection, compact: compact),
+              SizedBox(height: compact ? 8 : 14),
               Obx(
                 () => ElevatedButton.icon(
                   onPressed: controller.isGameOver.value

@@ -3,8 +3,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/snake_model.dart';
 
 class DirectionControls extends StatelessWidget {
-  const DirectionControls({super.key, required this.onDirectionChanged});
+  const DirectionControls({super.key, required this.onDirectionChanged, this.compact = false});
   final ValueChanged<Direction> onDirectionChanged;
+  final bool compact;
 
   Widget _btn(IconData icon, Direction d) {
     return Material(
@@ -15,7 +16,7 @@ class DirectionControls extends StatelessWidget {
         onTap: () => onDirectionChanged(d),
         child: Container(
           width: 64,
-          height: 56,
+          height: compact ? 44 : 56,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
@@ -31,7 +32,7 @@ class DirectionControls extends StatelessWidget {
     return Column(
       children: [
         _btn(Icons.keyboard_arrow_up_rounded, Direction.up),
-        const SizedBox(height: 8),
+        SizedBox(height: compact ? 6 : 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -40,7 +41,7 @@ class DirectionControls extends StatelessWidget {
             _btn(Icons.keyboard_arrow_right_rounded, Direction.right),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: compact ? 6 : 8),
         _btn(Icons.keyboard_arrow_down_rounded, Direction.down),
       ],
     );
