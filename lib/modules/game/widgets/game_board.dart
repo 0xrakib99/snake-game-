@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_colors.dart';
+import 'package:get/get.dart';
+import '../../../core/theme/board_theme.dart';
+import '../../../data/services/storage_service.dart';
 
 class GameBoard extends StatelessWidget {
   const GameBoard({
@@ -14,35 +16,40 @@ class GameBoard extends StatelessWidget {
   final int gridSize;
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.7),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.18),
-              blurRadius: 18,
-              spreadRadius: 2,
+    final theme = Get.find<StorageService>().boardThemeRx;
+    return Obx(() {
+      final t = theme.value;
+      return AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          decoration: BoxDecoration(
+            color: t.board,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: t.accent.withValues(alpha: 0.7),
+              width: 1.5,
             ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: CustomPaint(
-          painter: GameBoardPainter(
-            snake: snake,
-            food: food,
-            gridSize: gridSize,
+            boxShadow: [
+              BoxShadow(
+                color: t.accent.withValues(alpha: 0.18),
+                blurRadius: 18,
+                spreadRadius: 2,
+              ),
+            ],
           ),
-          child: const SizedBox.expand(),
+          clipBehavior: Clip.antiAlias,
+          child: CustomPaint(
+            painter: GameBoardPainter(
+              snake: snake,
+              food: food,
+              gridSize: gridSize,
+              theme: t,
+            ),
+            child: const SizedBox.expand(),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
@@ -51,17 +58,19 @@ class GameBoardPainter extends CustomPainter {
     required this.snake,
     required this.food,
     required this.gridSize,
+    required this.theme,
   });
   final List<Point<int>> snake;
   final Point<int> food;
   final int gridSize;
+  final BoardTheme theme;
 
   @override
   void paint(Canvas canvas, Size size) {
     final cw = size.width / gridSize;
     final ch = size.height / gridSize;
     final gridPaint = Paint()
-      ..color = AppColors.surface
+      ..color = theme.grid
       ..strokeWidth = 0.5
       ..style = PaintingStyle.stroke;
     for (var i = 0; i <= gridSize; i++) {
@@ -78,10 +87,10 @@ class GameBoardPainter extends CustomPainter {
       center,
       cw * 0.42,
       Paint()
-        ..color = AppColors.food.withValues(alpha: 0.35)
+        ..color = theme.food.withValues(alpha: 0.35)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
-    canvas.drawCircle(center, cw * 0.34, Paint()..color = AppColors.food);
+    canvas.drawCircle(center, cw * 0.34, Paint()..color = theme.food);
     canvas.drawCircle(
       center + Offset(-cw * 0.1, -ch * 0.12),
       cw * 0.1,
@@ -91,7 +100,7 @@ class GameBoardPainter extends CustomPainter {
     for (var i = snake.length - 1; i >= 0; i--) {
       final s = snake[i];
       final t = snake.length <= 1 ? 0.0 : i / (snake.length - 1);
-      final color = Color.lerp(AppColors.primary, AppColors.primaryDark, t)!;
+      final color = Color.lerp(theme.snakeHead, theme.snakeTail, t)!;
       final rect = Rect.fromLTWH(
         s.x * cw + 1.5,
         s.y * ch + 1.5,
@@ -110,14 +119,14 @@ class GameBoardPainter extends CustomPainter {
         hc,
         cw * 0.5,
         Paint()
-          ..color = AppColors.primary.withValues(alpha: 0.25)
+          ..color = theme.accent.withValues(alpha: 0.25)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
       );
       for (final dx in [-0.16, 0.16]) {
         canvas.drawCircle(
           hc + Offset(dx * cw, -0.1 * ch),
           cw * 0.09,
-          Paint()..color = AppColors.background,
+          Paint()..color = theme.board,
         );
       }
     }
@@ -125,5 +134,5 @@ class GameBoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant GameBoardPainter old) =>
-      old.snake != snake || old.food != food;
+      old.snake != snake || old.food != food || old.theme != theme;
 }

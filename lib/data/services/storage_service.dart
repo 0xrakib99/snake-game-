@@ -1,10 +1,23 @@
+import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/theme/board_theme.dart';
 import '../models/snake_model.dart';
 
 /// Phase 13 + 15 persistence.
 class StorageService {
-  StorageService(this._prefs);
+  StorageService(this._prefs)
+    : boardThemeRx = BoardTheme.fromName(_prefs.getString('board_theme')).obs;
   final SharedPreferences _prefs;
+
+  /// Reactive board color theme; game board listens so a change in
+  /// Settings applies immediately.
+  final Rx<BoardTheme> boardThemeRx;
+  BoardTheme get boardTheme => boardThemeRx.value;
+  Future<void> setBoardTheme(BoardTheme t) async {
+    boardThemeRx.value = t;
+    await _prefs.setString('board_theme', t.name);
+  }
+
   static Future<StorageService> create() async =>
       StorageService(await SharedPreferences.getInstance());
 
